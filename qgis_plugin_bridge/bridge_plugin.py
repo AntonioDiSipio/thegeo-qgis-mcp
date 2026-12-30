@@ -12,8 +12,9 @@ import threading
 import traceback
 from typing import Any
 
-from qgis.core import Qgis, QgsMessageLog, QgsProject, QgsVectorLayer
+from qgis.core import Qgis, QgsMessageLog, QgsProject, QgsSettings, QgsVectorLayer
 from qgis.PyQt.QtCore import QTimer
+from qgis.PyQt.QtWidgets import QInputDialog
 
 try:
     from qgis.PyQt.QtWidgets import QAction
@@ -22,6 +23,15 @@ except ImportError:  # PyQt6 (QGIS 4)
 
 MENU_NAME = "&MCP Bridge"
 LOG_TAG = "TheGeo MCP Bridge"
+SETTINGS_HOST_KEY = "thegeo_mcp_bridge/host"
+SETTINGS_PORT_KEY = "thegeo_mcp_bridge/port"
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_PORT = 9876
+
+_MSG_LEVEL = getattr(Qgis, "MessageLevel", Qgis)
+_MSG_INFO = _MSG_LEVEL.Info
+_MSG_WARNING = _MSG_LEVEL.Warning
+_MSG_CRITICAL = _MSG_LEVEL.Critical
 
 
 class _BridgeTCPServer(socketserver.ThreadingTCPServer):
@@ -85,7 +95,8 @@ class McpBridgePlugin:
 
     def __init__(self, iface: Any) -> None:
         self.iface = iface
-        self.action: QAction | None = None
+        self.toggle_action: QAction | None = None
+        self.config_action: QAction | None = None
         self.task_queue: queue.Queue[tuple[dict[str, Any], threading.Event, dict[str, Any]]] = (
             queue.Queue()
         )
@@ -94,17 +105,23 @@ class McpBridgePlugin:
         self.server_thread: threading.Thread | None = None
 
     def initGui(self) -> None:
-        """Create checkable menu action and start the bridge server."""
-        self.action = QAction("Enable MCP Bridge Server", self.iface.mainWindow())
-        self.action.setCheckable(True)
-        self.action.toggled.connect(self._on_toggled)
-        self.iface.addPluginToMenu(MENU_NAME, self.action)
+        """Create checkable menu action, settings action, and start the bridge server."""
+        main_window = self.iface.mainWindow()
 
-        self.timer = QTimer(self.iface.mainWindow())
+        self.toggle_action = QAction("Enable MCP Bridge Server", main_window)
+        self.toggle_action.setCheckable(True)
+        self.toggle_action.toggled.connect(self._on_toggled)
+        self.iface.addPluginToMenu(MENU_NAME, self.toggle_action)
+
+        self.config_action = QAction("Configure Host / Port...", main_window)
+        self.config_action.triggered.connect(self._configure_endpoint)
+        self.iface.addPluginToMenu(MENU_NAME, self.config_action)
+
+        self.timer = QTimer(main_window)
         self.timer.setInterval(50)
         self.timer.timeout.connect(self._process_queue)
 
-        self.action.setChecked(True)
+        self.toggle_action.setChecked(True)
 
     def unload(self) -> None:
         """Stop the bridge server, timer, and remove plugin menu items."""
@@ -114,28 +131,81 @@ class McpBridgePlugin:
             self.timer.deleteLater()
             self.timer = None
 
-        if self.action is not None:
-            self.iface.removePluginMenu(MENU_NAME, self.action)
-            self.action.deleteLater()
-            self.action = None
+        for action in (self.toggle_action, self.config_action):
+            if action is not None:
+                self.iface.removePluginMenu(MENU_NAME, action)
+                action.deleteLater()
+
+        self.toggle_action = None
+        self.config_action = None
 
     def _on_toggled(self, checked: bool) -> None:
         if checked:
             started = self._start_server()
-            if not started and self.action is not None:
-                self.action.blockSignals(True)
-                self.action.setChecked(False)
-                self.action.blockSignals(False)
+            if not started and self.toggle_action is not None:
+                self.toggle_action.blockSignals(True)
+                self.toggle_action.setChecked(False)
+                self.toggle_action.blockSignals(False)
         else:
             self._stop_server()
 
+    def _configure_endpoint(self) -> None:
+        """Prompt the user to configure host and port in QgsSettings."""
+        settings = QgsSettings()
+        current_host, current_port = self._get_bind_address()
+        main_window = self.iface.mainWindow()
+
+        host, ok_host = QInputDialog.getText(
+            main_window,
+            "MCP Bridge Host",
+            "Bind host (overridden by QGIS_BRIDGE_HOST if set):",
+            text=current_host,
+        )
+        if not ok_host:
+            return
+
+        port, ok_port = QInputDialog.getInt(
+            main_window,
+            "MCP Bridge Port",
+            "Bind port (overridden by QGIS_BRIDGE_PORT if set):",
+            value=current_port,
+            min=1024,
+            max=65535,
+        )
+        if not ok_port:
+            return
+
+        clean_host = host.strip() or DEFAULT_HOST
+        settings.setValue(SETTINGS_HOST_KEY, clean_host)
+        settings.setValue(SETTINGS_PORT_KEY, port)
+
+        was_running = self.server is not None
+        if was_running:
+            self._stop_server()
+            started = self._start_server()
+            if self.toggle_action is not None:
+                self.toggle_action.blockSignals(True)
+                self.toggle_action.setChecked(started)
+                self.toggle_action.blockSignals(False)
+
     def _get_bind_address(self) -> tuple[str, int]:
-        host = os.environ.get("QGIS_BRIDGE_HOST", "127.0.0.1").strip() or "127.0.0.1"
-        raw_port = os.environ.get("QGIS_BRIDGE_PORT", "9876").strip()
+        settings = QgsSettings()
+        stored_host = str(settings.value(SETTINGS_HOST_KEY, DEFAULT_HOST)).strip() or DEFAULT_HOST
         try:
-            port = int(raw_port)
-        except ValueError:
-            port = 9876
+            stored_port = int(settings.value(SETTINGS_PORT_KEY, DEFAULT_PORT))
+        except (TypeError, ValueError):
+            stored_port = DEFAULT_PORT
+
+        host = os.environ.get("QGIS_BRIDGE_HOST", "").strip() or stored_host
+        raw_env_port = os.environ.get("QGIS_BRIDGE_PORT", "").strip()
+        if raw_env_port:
+            try:
+                port = int(raw_env_port)
+            except ValueError:
+                port = stored_port
+        else:
+            port = stored_port
+
         return host, port
 
     def _start_server(self) -> bool:
@@ -149,7 +219,7 @@ class McpBridgePlugin:
             QgsMessageLog.logMessage(
                 f"Failed to start MCP Bridge on {host}:{port}: {exc}",
                 LOG_TAG,
-                Qgis.Critical,
+                _MSG_CRITICAL,
             )
             self.server = None
             return False
@@ -167,7 +237,7 @@ class McpBridgePlugin:
         QgsMessageLog.logMessage(
             f"MCP Bridge listening on {host}:{port}",
             LOG_TAG,
-            Qgis.Info,
+            _MSG_INFO,
         )
         return True
 
@@ -183,13 +253,13 @@ class McpBridgePlugin:
                 QgsMessageLog.logMessage(
                     f"Error stopping MCP Bridge: {exc}",
                     LOG_TAG,
-                    Qgis.Warning,
+                    _MSG_WARNING,
                 )
             finally:
                 self.server = None
                 self.server_thread = None
 
-            QgsMessageLog.logMessage("MCP Bridge stopped.", LOG_TAG, Qgis.Info)
+            QgsMessageLog.logMessage("MCP Bridge stopped.", LOG_TAG, _MSG_INFO)
 
     def _process_queue(self) -> None:
         """Drain queued socket commands on the QGIS main thread."""

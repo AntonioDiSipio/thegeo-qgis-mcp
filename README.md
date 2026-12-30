@@ -1,11 +1,11 @@
 # thegeo-qgis-mcp
 
-Server MCP (Model Context Protocol) portabile per QGIS, progettato per funzionare su Windows, Linux e macOS senza percorsi hardcoded, collegato a un plugin QGIS (`TheGeo QGIS MCP Bridge`) che espone un server socket TCP locale.
+Server MCP (Model Context Protocol) portabile per QGIS (Windows, Linux e macOS), senza percorsi hardcoded, collegato al plugin QGIS **TheGeo QGIS MCP Bridge** tramite socket TCP locale.
 
 ## Architettura
 
 - **Server MCP (`thegeo-qgis-mcp`)**: espone i tool `qgis_ping`, `qgis_project_info` e `qgis_run_pyqgis` tramite `FastMCP` su `stdio`.
-- **Plugin QGIS (`qgis_plugin_bridge`)**: avvia un `ThreadingTCPServer` in background (daemon) su `127.0.0.1:9876` e smista le richieste sul main thread di Qt tramite `queue.Queue` e `QTimer` per eseguire in sicurezza codice PyQGIS e interrogare `QgsProject.instance()`.
+- **Plugin QGIS (`qgis_plugin_bridge`)**: avvia un `ThreadingTCPServer` in background (daemon) su `127.0.0.1:9876` (configurabile da menu QGIS o variabili d'ambiente) e smista le richieste sul main thread di Qt tramite `queue.Queue` e `QTimer` per eseguire in sicurezza codice PyQGIS e interrogare `QgsProject.instance()`. Compatibile con QGIS 3.40+ e QGIS 4.
 
 ## Variabili d'ambiente
 
@@ -15,31 +15,45 @@ Server MCP (Model Context Protocol) portabile per QGIS, progettato per funzionar
 | `QGIS_BRIDGE_PORT` | `9876` | Porta TCP del bridge QGIS |
 | `QGIS_BRIDGE_TIMEOUT` | `10.0` | Timeout in secondi delle richieste socket dal server MCP |
 
-## Installazione locale (Windows)
+> Nel plugin QGIS puoi anche modificare host e porta direttamente da **Plugin → MCP Bridge → Configure Host / Port...** (salvati in `QgsSettings`). Le variabili d'ambiente hanno la priorità se impostate.
 
-1. Copia o clona il repository in `C:\dev-lab\thegeo-qgis-mcp`.
-2. Sincronizza l'ambiente Python con `uv`:
+## Installazione
 
-```powershell
-cd C:\dev-lab\thegeo-qgis-mcp
+Clona il repository in una cartella a tua scelta (`<PATH_TO_REPO>`) e sincronizza l'ambiente Python con `uv`:
+
+```bash
+git clone https://github.com/AntonioDiSipio/thegeo-qgis-mcp.git
+cd thegeo-qgis-mcp
 uv sync
 ```
 
-## Collegamento del plugin in QGIS 4 (Junction Windows)
+## Installazione del plugin in QGIS
 
-Crea una directory junction nella cartella dei plugin del profilo QGIS 4 (esegui in `cmd.exe`):
+Collega (o copia) la cartella `qgis_plugin_bridge` nella directory `python/plugins` del tuo profilo QGIS attivo (sostituendo `QGIS4` con `QGIS3` se usi QGIS 3.40+):
+
+### Windows (`cmd.exe`, junction)
 
 ```cmd
-mklink /J "%APPDATA%\QGIS\QGIS4\profiles\default\python\plugins\qgis_plugin_bridge" "C:\dev-lab\thegeo-qgis-mcp\qgis_plugin_bridge"
+mklink /J "%APPDATA%\QGIS\QGIS4\profiles\default\python\plugins\qgis_plugin_bridge" "<PATH_TO_REPO>\qgis_plugin_bridge"
 ```
 
-*(Su Linux/macOS puoi usare un symlink `ln -s` verso `~/.local/share/QGIS/QGIS4/profiles/default/python/plugins/qgis_plugin_bridge` o la cartella equivalente del tuo profilo).*
+### Linux (symlink)
 
-Avvia QGIS, apri **Plugin → Gestisci e installa plugin**, attiva **TheGeo QGIS MCP Bridge** e verifica che la voce di menu **Plugin → MCP Bridge → Avvia/Attiva MCP Bridge** (checkable) sia abilitata.
+```bash
+ln -s "<PATH_TO_REPO>/qgis_plugin_bridge" "$HOME/.local/share/QGIS/QGIS4/profiles/default/python/plugins/qgis_plugin_bridge"
+```
 
-## Configurazione MCP (Antigravity / client MCP compatibili)
+### macOS (symlink)
 
-Aggiungi il server alla configurazione MCP:
+```bash
+ln -s "<PATH_TO_REPO>/qgis_plugin_bridge" "$HOME/Library/Application Support/QGIS/QGIS4/profiles/default/python/plugins/qgis_plugin_bridge"
+```
+
+Avvia QGIS, apri **Plugin → Gestisci e installa plugin**, attiva **TheGeo QGIS MCP Bridge** e verifica che **Plugin → MCP Bridge → Enable MCP Bridge Server** sia selezionato.
+
+## Configurazione client MCP
+
+Aggiungi il server alla configurazione del tuo client MCP sostituendo `<PATH_TO_REPO>` con il percorso locale del repository:
 
 ```json
 {
@@ -48,7 +62,7 @@ Aggiungi il server alla configurazione MCP:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\dev-lab\\thegeo-qgis-mcp",
+        "<PATH_TO_REPO>",
         "run",
         "thegeo-qgis-mcp"
       ],
@@ -71,4 +85,3 @@ Aggiungi il server alla configurazione MCP:
 ## Licenza
 
 Distribuito con licenza [MIT](LICENSE).
-
