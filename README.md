@@ -1,3 +1,5 @@
+<img src="qgis_plugin_bridge/icon.svg" alt="TheGeo QGIS MCP Bridge" width="84" align="right" />
+
 # TheGeo QGIS MCP
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
