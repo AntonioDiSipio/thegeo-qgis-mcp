@@ -10,5 +10,6 @@ category=Plugins
 homepage=https://github.com/AntonioDiSipio/thegeo-qgis-mcp
 repository=https://github.com/AntonioDiSipio/thegeo-qgis-mcp
 tracker=https://github.com/AntonioDiSipio/thegeo-qgis-mcp/issues
+icon=icon.svg
 experimental=False
 deprecated=False

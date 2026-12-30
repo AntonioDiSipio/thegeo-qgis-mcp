@@ -32,7 +32,7 @@ from qgis.core import (
     QgsWkbTypes,
 )
 from qgis.PyQt.QtCore import QTimer
-from qgis.PyQt.QtGui import QColor
+from qgis.PyQt.QtGui import QColor, QIcon
 from qgis.PyQt.QtWidgets import QInputDialog
 
 try:
@@ -124,13 +124,17 @@ class McpBridgePlugin:
         self.server_thread: threading.Thread | None = None
 
     def initGui(self) -> None:
-        """Create checkable menu action, settings action, and start the bridge server."""
+        """Create checkable menu/toolbar action, settings action, and start the bridge server."""
         main_window = self.iface.mainWindow()
+        icon_path = os.path.join(os.path.dirname(__file__), "icon.svg")
+        icon = QIcon(icon_path)
 
-        self.toggle_action = QAction("Enable MCP Bridge Server", main_window)
+        self.toggle_action = QAction(icon, "Enable MCP Bridge Server", main_window)
         self.toggle_action.setCheckable(True)
+        self.toggle_action.setToolTip("Toggle TheGeo QGIS MCP Bridge TCP Server")
         self.toggle_action.toggled.connect(self._on_toggled)
         self.iface.addPluginToMenu(MENU_NAME, self.toggle_action)
+        self.iface.addToolBarIcon(self.toggle_action)
 
         self.config_action = QAction("Configure Host / Port...", main_window)
         self.config_action.triggered.connect(self._configure_endpoint)
@@ -143,12 +147,15 @@ class McpBridgePlugin:
         self.toggle_action.setChecked(True)
 
     def unload(self) -> None:
-        """Stop the bridge server, timer, and remove plugin menu items."""
+        """Stop the bridge server, timer, and remove plugin menu and toolbar items."""
         self._stop_server()
         if self.timer is not None:
             self.timer.stop()
             self.timer.deleteLater()
             self.timer = None
+
+        if self.toggle_action is not None:
+            self.iface.removeToolBarIcon(self.toggle_action)
 
         for action in (self.toggle_action, self.config_action):
             if action is not None:
