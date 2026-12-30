@@ -144,7 +144,7 @@ ln -s "<PATH_TO_REPO>/qgis_plugin_bridge" "$HOME/Library/Application Support/QGI
 
 ## Configurazione client MCP
 
-Aggiungi il server alla configurazione del tuo client MCP sostituendo `<PATH_TO_REPO>` con il percorso locale del repository:
+Aggiungi il server alla configurazione del tuo client MCP sostituendo `<PATH_TO_REPO>` con il **percorso della cartella principale del repository** (quella che contiene `pyproject.toml` e `.venv`, **non** `qgis_plugin_bridge`):
 
 ```json
 {
@@ -166,6 +166,9 @@ Aggiungi il server alla configurazione del tuo client MCP sostituendo `<PATH_TO_
   }
 }
 ```
+
+> **Attenzione su Windows (JSON):** in un file JSON ogni backslash (`\`) va raddoppiato (`\\`), ad esempio:
+> `"C:\\dev-lab\\mcp-servers\\thegeo-qgis-mcp"` (in alternativa puoi usare `/` come `"C:/dev-lab/mcp-servers/thegeo-qgis-mcp"`). Non mettere doppie virgolette `""...""`.
 
 ---
 
