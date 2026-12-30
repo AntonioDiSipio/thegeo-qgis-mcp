@@ -184,13 +184,66 @@ Aggiungi il server alla configurazione del tuo client MCP sostituendo `<PATH_TO_
 
 ---
 
-## Tool MCP disponibili
+## Tool MCP disponibili (31)
 
-| Tool | Parametri | Descrizione |
-| --- | --- | --- |
-| `qgis_ping` | `—` | Verifica la connessione al plugin e restituisce stato, versione di QGIS e progetto attivo |
-| `qgis_project_info` | `—` | Restituisce metadati del progetto attivo (titolo, file, CRS, numero e dettagli dei layer) |
-| `qgis_run_pyqgis` | `code: str` | Esegue codice PyQGIS sul main thread di QGIS catturando `stdout`, `stderr`, `result` ed eventuali traceback |
+### Connessione e Progetto
+| Tool | Descrizione |
+| --- | --- |
+| `qgis_ping` | Verifica la connessione al plugin e restituisce stato, versione di QGIS e progetto attivo |
+| `qgis_project_info` | Restituisce metadati del progetto attivo (titolo, file, CRS, numero e dettagli dei layer) |
+| `qgis_new_project` | Crea un nuovo progetto vuoto |
+| `qgis_open_project` | Apre un progetto `.qgz` / `.qgs` esistente |
+| `qgis_save_project` | Salva il progetto corrente (o con nuovo percorso `file_path`) |
+| `qgis_set_project_crs` | Imposta il CRS del progetto (es. `EPSG:4326`, `EPSG:32632`) |
+
+### Gestione Layer
+| Tool | Descrizione |
+| --- | --- |
+| `qgis_list_layers` | Elenca i layer del progetto (opzionalmente filtrati per `vector` o `raster`) |
+| `qgis_add_vector_layer` | Carica un layer vettoriale (Shapefile, GeoPackage, GeoJSON, ecc.) |
+| `qgis_add_raster_layer` | Carica un layer raster (GeoTIFF, COG, ecc.) |
+| `qgis_add_xyz_layer` | Aggiunge una mappa di sfondo XYZ tile (es. OpenStreetMap) |
+| `qgis_remove_layer` | Rimuove un layer per ID o nome |
+| `qgis_set_layer_visibility` | Mostra o nasconde un layer nella legenda e sulla mappa |
+| `qgis_set_layer_opacity` | Imposta l'opacità di un layer (`0.0` - `1.0`) |
+
+### Dati, Attributi e Selezione
+| Tool | Descrizione |
+| --- | --- |
+| `qgis_get_layer_schema` | Restituisce campi, tipi, CRS, estensione e metadati di un layer |
+| `qgis_get_features` | Legge attributi (e opzionalmente geometria WKT) con filtro espressione e paginazione |
+| `qgis_select_by_expression` | Seleziona feature tramite espressione QGIS (`set`, `add`, `remove`, `intersect`) |
+| `qgis_clear_selection` | Pulisce la selezione su un layer o su tutti i layer vettoriali |
+
+### Mappa, Navigazione ed Esportazione
+| Tool | Descrizione |
+| --- | --- |
+| `qgis_get_canvas_extent` | Restituisce estensione corrente della mappa, CRS e scala |
+| `qgis_set_canvas_extent` | Imposta l'estensione del canvas (con riproiezione automatica se `crs_authid` è diverso) |
+| `qgis_zoom_to_layer` | Adatta la vista mappa all'estensione di un layer |
+| `qgis_zoom_to_selected` | Centra la mappa sulle feature selezionate |
+| `qgis_refresh_canvas` | Forza il refresh dei layer sul canvas |
+| `qgis_render_map_image` | Salva la vista mappa corrente su file immagine (PNG/JPG) |
+
+### Processing
+| Tool | Descrizione |
+| --- | --- |
+| `qgis_list_processing_algorithms` | Cerca algoritmi Processing disponibili per parola chiave o provider |
+| `qgis_get_processing_algorithm_help` | Mostra parametri, default e output di un algoritmo Processing |
+| `qgis_run_processing` | Esegue un algoritmo Processing (es. `native:buffer`) e carica opzionalmente gli output |
+
+### Stile, Etichette e Layout
+| Tool | Descrizione |
+| --- | --- |
+| `qgis_set_layer_simple_style` | Imposta colore riempimento, bordo, spessore o dimensione su un layer a simbolo singolo |
+| `qgis_set_layer_labels` | Attiva o disattiva etichette semplici su un campo specifico |
+| `qgis_list_layouts` | Elenca i layout di stampa del progetto |
+| `qgis_export_layout_pdf` | Esporta un layout di stampa in PDF |
+
+### PyQGIS libero
+| Tool | Descrizione |
+| --- | --- |
+| `qgis_run_pyqgis` | Esegue codice PyQGIS arbitrario sul main thread di QGIS catturando `stdout`, `stderr` e `result` |
 
 <details>
 <summary>Esempio di utilizzo con <code>qgis_run_pyqgis</code></summary>
