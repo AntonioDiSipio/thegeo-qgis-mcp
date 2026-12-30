@@ -1,25 +1,40 @@
-# thegeo-qgis-mcp
+# TheGeo QGIS MCP
 
-Server MCP (Model Context Protocol) portabile per QGIS (Windows, Linux e macOS), senza percorsi hardcoded, collegato al plugin QGIS **TheGeo QGIS MCP Bridge** tramite socket TCP locale.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![QGIS 3.40+ / 4](https://img.shields.io/badge/QGIS-3.40%2B%20%7C%204-589632?logo=qgis&logoColor=white)](qgis_plugin_bridge/metadata.txt)
+[![MCP](https://img.shields.io/badge/Protocol-MCP-black)](https://modelcontextprotocol.io)
+
+Server **Model Context Protocol (MCP)** portabile per **QGIS** (Windows, Linux e macOS), senza percorsi hardcoded, collegato al plugin **TheGeo QGIS MCP Bridge** tramite socket TCP locale.
+
+Permette a qualsiasi client MCP compatibile di ispezionare il progetto QGIS attivo ed eseguire codice **PyQGIS** in sicurezza sul main thread di Qt.
+
+---
+
+## Caratteristiche principali
+
+- **Zero percorsi hardcoded**: configurazione portabile tra Windows, Linux e macOS.
+- **Thread-safe**: il plugin esegue il server TCP (`ThreadingTCPServer`) in background e smista i comandi sul main thread di QGIS tramite `queue.Queue` e `QTimer`.
+- **Compatibile con QGIS 3.40+ e QGIS 4**: gestisce automaticamente PyQt5/PyQt6 e `Qgis.MessageLevel`.
+- **Configurabile da GUI o ambiente**: host e porta modificabili sia dal menu di QGIS (**Configure Host / Port...**) sia tramite variabili d'ambiente.
+
+---
 
 ## Architettura
 
-- **Server MCP (`thegeo-qgis-mcp`)**: espone i tool `qgis_ping`, `qgis_project_info` e `qgis_run_pyqgis` tramite `FastMCP` su `stdio`.
-- **Plugin QGIS (`qgis_plugin_bridge`)**: avvia un `ThreadingTCPServer` in background (daemon) su `127.0.0.1:9876` (configurabile da menu QGIS o variabili d'ambiente) e smista le richieste sul main thread di Qt tramite `queue.Queue` e `QTimer` per eseguire in sicurezza codice PyQGIS e interrogare `QgsProject.instance()`. Compatibile con QGIS 3.40+ e QGIS 4.
+```mermaid
+flowchart LR
+    A["Client MCP"] <-- "stdio" --> B["thegeo-qgis-mcp"]
+    B <-- "JSON over TCP (127.0.0.1:9876)" --> C["Bridge TCP Thread"]
+    C -- "queue.Queue" --> D["QTimer / Main Thread QGIS"]
+    D -- "PyQGIS & QgsProject" --> C
+```
 
-## Variabili d'ambiente
+---
 
-| Variabile | Default | Descrizione |
-| --- | --- | --- |
-| `QGIS_BRIDGE_HOST` | `127.0.0.1` | Host su cui è in ascolto il bridge TCP di QGIS |
-| `QGIS_BRIDGE_PORT` | `9876` | Porta TCP del bridge QGIS |
-| `QGIS_BRIDGE_TIMEOUT` | `10.0` | Timeout in secondi delle richieste socket dal server MCP |
+## Installazione rapida
 
-> Nel plugin QGIS puoi anche modificare host e porta direttamente da **Plugin → MCP Bridge → Configure Host / Port...** (salvati in `QgsSettings`). Le variabili d'ambiente hanno la priorità se impostate.
-
-## Installazione
-
-Clona il repository in una cartella a tua scelta (`<PATH_TO_REPO>`) e sincronizza l'ambiente Python con `uv`:
+### 1. Clona il repository e installa le dipendenze
 
 ```bash
 git clone https://github.com/AntonioDiSipio/thegeo-qgis-mcp.git
@@ -27,29 +42,44 @@ cd thegeo-qgis-mcp
 uv sync
 ```
 
-## Installazione del plugin in QGIS
+### 2. Collega il plugin in QGIS
 
-Collega (o copia) la cartella `qgis_plugin_bridge` nella directory `python/plugins` del tuo profilo QGIS attivo (sostituendo `QGIS4` con `QGIS3` se usi QGIS 3.40+):
+Collega (o copia) la cartella `qgis_plugin_bridge` nella directory `python/plugins` del tuo profilo QGIS attivo *(sostituisci `QGIS4` con `QGIS3` se usi QGIS 3.40+)*:
 
-### Windows (`cmd.exe`, junction)
+<details>
+<summary><strong>Windows</strong> (<code>cmd.exe</code> — directory junction)</summary>
 
 ```cmd
 mklink /J "%APPDATA%\QGIS\QGIS4\profiles\default\python\plugins\qgis_plugin_bridge" "<PATH_TO_REPO>\qgis_plugin_bridge"
 ```
 
-### Linux (symlink)
+</details>
+
+<details>
+<summary><strong>Linux</strong> (symlink)</summary>
 
 ```bash
 ln -s "<PATH_TO_REPO>/qgis_plugin_bridge" "$HOME/.local/share/QGIS/QGIS4/profiles/default/python/plugins/qgis_plugin_bridge"
 ```
 
-### macOS (symlink)
+</details>
+
+<details>
+<summary><strong>macOS</strong> (symlink)</summary>
 
 ```bash
 ln -s "<PATH_TO_REPO>/qgis_plugin_bridge" "$HOME/Library/Application Support/QGIS/QGIS4/profiles/default/python/plugins/qgis_plugin_bridge"
 ```
 
-Avvia QGIS, apri **Plugin → Gestisci e installa plugin**, attiva **TheGeo QGIS MCP Bridge** e verifica che **Plugin → MCP Bridge → Enable MCP Bridge Server** sia selezionato.
+</details>
+
+### 3. Attiva il plugin in QGIS
+
+1. Avvia QGIS e apri **Plugin → Gestisci e installa plugin**.
+2. Abilita **TheGeo QGIS MCP Bridge**.
+3. Verifica che **Plugin → MCP Bridge → Enable MCP Bridge Server** sia selezionato.
+
+---
 
 ## Configurazione client MCP
 
@@ -76,11 +106,39 @@ Aggiungi il server alla configurazione del tuo client MCP sostituendo `<PATH_TO_
 }
 ```
 
+---
+
+## Configurazione e variabili d'ambiente
+
+| Variabile | Default | Descrizione |
+| --- | --- | --- |
+| `QGIS_BRIDGE_HOST` | `127.0.0.1` | Host su cui è in ascolto il bridge TCP di QGIS |
+| `QGIS_BRIDGE_PORT` | `9876` | Porta TCP del bridge QGIS |
+| `QGIS_BRIDGE_TIMEOUT` | `10.0` | Timeout in secondi delle richieste socket dal server MCP |
+
+> **Suggerimento:** puoi modificare host e porta anche dall'interfaccia di QGIS tramite **Plugin → MCP Bridge → Configure Host / Port...** (impostazioni salvate in `QgsSettings`). Le variabili d'ambiente hanno comunque la priorità se impostate.
+
+---
+
 ## Tool MCP disponibili
 
-- `qgis_ping()`: verifica la connessione al plugin QGIS e restituisce stato, versione di QGIS e titolo del progetto attivo.
-- `qgis_project_info()`: restituisce metadati del progetto attivo (titolo, percorso file, CRS, numero di layer e dettagli di ciascun layer).
-- `qgis_run_pyqgis(code: str)`: esegue codice PyQGIS sul main thread di QGIS catturando `stdout`, `stderr`, eventuale valore di ritorno (`result`) e traceback in caso di errore.
+| Tool | Parametri | Descrizione |
+| --- | --- | --- |
+| `qgis_ping` | `—` | Verifica la connessione al plugin e restituisce stato, versione di QGIS e progetto attivo |
+| `qgis_project_info` | `—` | Restituisce metadati del progetto attivo (titolo, file, CRS, numero e dettagli dei layer) |
+| `qgis_run_pyqgis` | `code: str` | Esegue codice PyQGIS sul main thread di QGIS catturando `stdout`, `stderr`, `result` ed eventuali traceback |
+
+<details>
+<summary>Esempio di utilizzo con <code>qgis_run_pyqgis</code></summary>
+
+```python
+layers = [layer.name() for layer in project.mapLayers().values()]
+result = {"count": len(layers), "layers": layers}
+```
+
+</details>
+
+---
 
 ## Licenza
 
