@@ -114,6 +114,7 @@ class McpBridgePlugin:
 
     def __init__(self, iface: Any) -> None:
         self.iface = iface
+        self.toolbar: Any = None
         self.toggle_action: QAction | None = None
         self.config_action: QAction | None = None
         self.task_queue: queue.Queue[tuple[dict[str, Any], threading.Event, dict[str, Any]]] = (
@@ -124,17 +125,19 @@ class McpBridgePlugin:
         self.server_thread: threading.Thread | None = None
 
     def initGui(self) -> None:
-        """Create checkable menu/toolbar action, settings action, and start the bridge server."""
+        """Create dedicated toolbar, Start/Stop server button, settings action, and start server."""
         main_window = self.iface.mainWindow()
         icon_path = os.path.join(os.path.dirname(__file__), "icon.svg")
         icon = QIcon(icon_path)
 
-        self.toggle_action = QAction(icon, "Enable MCP Bridge Server", main_window)
+        self.toolbar = self.iface.addToolBar("TheGeo MCP Bridge")
+        self.toolbar.setObjectName("TheGeoMcpBridgeToolbar")
+
+        self.toggle_action = QAction(icon, "Start MCP Bridge Server", main_window)
         self.toggle_action.setCheckable(True)
-        self.toggle_action.setToolTip("Toggle TheGeo QGIS MCP Bridge TCP Server")
         self.toggle_action.toggled.connect(self._on_toggled)
         self.iface.addPluginToMenu(MENU_NAME, self.toggle_action)
-        self.iface.addToolBarIcon(self.toggle_action)
+        self.toolbar.addAction(self.toggle_action)
 
         self.config_action = QAction("Configure Host / Port...", main_window)
         self.config_action.triggered.connect(self._configure_endpoint)
@@ -144,6 +147,7 @@ class McpBridgePlugin:
         self.timer.setInterval(50)
         self.timer.timeout.connect(self._process_queue)
 
+        self._update_action_state(False)
         self.toggle_action.setChecked(True)
 
     def unload(self) -> None:
@@ -154,26 +158,64 @@ class McpBridgePlugin:
             self.timer.deleteLater()
             self.timer = None
 
-        if self.toggle_action is not None:
-            self.iface.removeToolBarIcon(self.toggle_action)
-
         for action in (self.toggle_action, self.config_action):
             if action is not None:
                 self.iface.removePluginMenu(MENU_NAME, action)
+                if self.toolbar is not None:
+                    self.toolbar.removeAction(action)
                 action.deleteLater()
+
+        if self.toolbar is not None:
+            self.toolbar.deleteLater()
+            self.toolbar = None
 
         self.toggle_action = None
         self.config_action = None
 
+    def _update_action_state(self, running: bool, host: str = "", port: int = 0) -> None:
+        if self.toggle_action is None:
+            return
+        self.toggle_action.blockSignals(True)
+        self.toggle_action.setChecked(running)
+        if running:
+            self.toggle_action.setText("Stop MCP Bridge Server")
+            self.toggle_action.setToolTip(
+                f"MCP Bridge ATTIVO su {host}:{port} — Clicca per spegnere il server"
+            )
+        else:
+            self.toggle_action.setText("Start MCP Bridge Server")
+            self.toggle_action.setToolTip("MCP Bridge SPENTO — Clicca per avviare il server")
+        self.toggle_action.blockSignals(False)
+
     def _on_toggled(self, checked: bool) -> None:
         if checked:
             started = self._start_server()
-            if not started and self.toggle_action is not None:
-                self.toggle_action.blockSignals(True)
-                self.toggle_action.setChecked(False)
-                self.toggle_action.blockSignals(False)
+            if started:
+                host, port = self._get_bind_address()
+                self._update_action_state(True, host, port)
+                self.iface.messageBar().pushMessage(
+                    LOG_TAG,
+                    f"Server avviato su {host}:{port}",
+                    level=_MSG_INFO,
+                    duration=3,
+                )
+            else:
+                self._update_action_state(False)
+                self.iface.messageBar().pushMessage(
+                    LOG_TAG,
+                    "Impossibile avviare il server MCP Bridge (controlla il log messaggi).",
+                    level=_MSG_CRITICAL,
+                    duration=5,
+                )
         else:
             self._stop_server()
+            self._update_action_state(False)
+            self.iface.messageBar().pushMessage(
+                LOG_TAG,
+                "Server spento.",
+                level=_MSG_INFO,
+                duration=3,
+            )
 
     def _configure_endpoint(self) -> None:
         """Prompt the user to configure host and port in QgsSettings."""
@@ -209,10 +251,8 @@ class McpBridgePlugin:
         if was_running:
             self._stop_server()
             started = self._start_server()
-            if self.toggle_action is not None:
-                self.toggle_action.blockSignals(True)
-                self.toggle_action.setChecked(started)
-                self.toggle_action.blockSignals(False)
+            eff_host, eff_port = self._get_bind_address()
+            self._update_action_state(started, eff_host, eff_port)
 
     def _get_bind_address(self) -> tuple[str, int]:
         settings = QgsSettings()
