@@ -34,7 +34,15 @@ flowchart LR
 
 ## Installazione rapida
 
+### Prerequisiti
+
+- **Python 3.10+** e **[uv](https://docs.astral.sh/uv/)** installati e disponibili nel `PATH`
+- **Git** installato e disponibile nel `PATH`
+- **QGIS 3.40+** o **QGIS 4**
+
 ### 1. Clona il repository e installa le dipendenze
+
+Apri un terminale (**Prompt dei comandi `cmd.exe`** o **PowerShell** su Windows, **Terminale** su Linux/macOS), spostati nella cartella in cui vuoi salvare il progetto (es. `C:\dev-lab` su Windows o `~/dev` su Linux/macOS) ed esegui:
 
 ```bash
 git clone https://github.com/AntonioDiSipio/thegeo-qgis-mcp.git
@@ -42,15 +50,25 @@ cd thegeo-qgis-mcp
 uv sync
 ```
 
+> Il percorso completo della cartella appena creata (es. `C:\dev-lab\thegeo-qgis-mcp`) è quello da sostituire a `<PATH_TO_REPO>` nei passaggi successivi.
+
 ### 2. Collega il plugin in QGIS
 
 Collega (o copia) la cartella `qgis_plugin_bridge` nella directory `python/plugins` del tuo profilo QGIS attivo *(sostituisci `QGIS4` con `QGIS3` se usi QGIS 3.40+)*:
 
 <details>
-<summary><strong>Windows</strong> (<code>cmd.exe</code> — directory junction)</summary>
+<summary><strong>Windows</strong> (eseguire nel <strong>Prompt dei comandi <code>cmd.exe</code></strong>)</summary>
+
+`mklink` è un comando interno di `cmd.exe` (non va lanciato direttamente in PowerShell):
 
 ```cmd
 mklink /J "%APPDATA%\QGIS\QGIS4\profiles\default\python\plugins\qgis_plugin_bridge" "<PATH_TO_REPO>\qgis_plugin_bridge"
+```
+
+Se preferisci **PowerShell**, usa:
+
+```powershell
+New-Item -ItemType Junction -Path "$env:APPDATA\QGIS\QGIS4\profiles\default\python\plugins\qgis_plugin_bridge" -Target "<PATH_TO_REPO>\qgis_plugin_bridge"
 ```
 
 </details>
