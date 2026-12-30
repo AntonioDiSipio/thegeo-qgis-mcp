@@ -40,6 +40,31 @@ flowchart LR
 - **Git** installato e disponibile nel `PATH`
 - **QGIS 3.40+** o **QGIS 4**
 
+<details>
+<summary>Se <code>uv</code> non è installato (Windows / Linux / macOS)</summary>
+
+**Windows** (da **PowerShell** oppure tramite `winget` anche da `cmd.exe`):
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Oppure:
+
+```cmd
+winget install --id=astral-sh.uv -e
+```
+
+**Linux / macOS**:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+> Dopo l'installazione, **chiudi e riapri** il terminale per ricaricare il `PATH` e verifica con `uv --version`.
+
+</details>
+
 ### 1. Clona il repository e installa le dipendenze
 
 Apri un terminale (**Prompt dei comandi `cmd.exe`** o **PowerShell** su Windows, **Terminale** su Linux/macOS), spostati nella cartella in cui vuoi salvare il progetto (es. `C:\dev-lab` su Windows o `~/dev` su Linux/macOS) ed esegui:
