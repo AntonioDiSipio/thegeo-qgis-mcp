@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "thegeo-qgis-mcp"
+version = "0.1.0"
+description = "Portable MCP server and QGIS plugin bridge for interacting with active QGIS projects and PyQGIS."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Antonio Di Sipio" },
+]
+dependencies = [
+    "mcp>=1.0.0",
+]
+
+[project.scripts]
+thegeo-qgis-mcp = "thegeo_qgis_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/thegeo_qgis_mcp"]
