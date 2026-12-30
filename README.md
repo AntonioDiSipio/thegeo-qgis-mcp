@@ -1,13 +1,16 @@
-<img src="qgis_plugin_bridge/icon.svg" alt="TheGeo QGIS MCP Bridge" width="84" align="right" />
-
-# TheGeo QGIS MCP
-
-[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![QGIS 3.40+ / 4](https://img.shields.io/badge/QGIS-3.40%2B%20%7C%204-589632?logo=qgis&logoColor=white)](qgis_plugin_bridge/metadata.txt)
-[![MCP](https://img.shields.io/badge/Protocol-MCP-black)](https://modelcontextprotocol.io)
-
-Server **Model Context Protocol (MCP)** portabile per **QGIS** (Windows, Linux e macOS), senza percorsi hardcoded, collegato al plugin **TheGeo QGIS MCP Bridge** tramite socket TCP locale.
+<div align="center">
+  <img src="qgis_plugin_bridge/icon.svg" alt="TheGeo QGIS MCP Bridge" width="80" />
+  <h1>TheGeo QGIS MCP</h1>
+  <p>
+    Server <strong>MCP</strong> portabile per <strong>QGIS</strong> (Windows, Linux, macOS), senza percorsi hardcoded, collegato al plugin <strong>TheGeo QGIS MCP Bridge</strong>.
+  </p>
+  <p>
+    <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg" alt="License: CC BY 4.0" /></a>
+    <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" /></a>
+    <a href="qgis_plugin_bridge/metadata.txt"><img src="https://img.shields.io/badge/QGIS-3.40%2B%20%7C%204-589632?logo=qgis&logoColor=white" alt="QGIS 3.40+ / 4" /></a>
+    <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/Protocol-MCP-black" alt="MCP" /></a>
+  </p>
+</div>
 
 Permette a qualsiasi client MCP compatibile di ispezionare il progetto QGIS attivo ed eseguire codice **PyQGIS** in sicurezza sul main thread di Qt.
 
@@ -25,7 +28,7 @@ Permette a qualsiasi client MCP compatibile di ispezionare il progetto QGIS atti
 ## Architettura
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Client MCP"] <-- "stdio" --> B["thegeo-qgis-mcp"]
     B <-- "JSON over TCP (127.0.0.1:9876)" --> C["Bridge TCP Thread"]
     C -- "queue.Queue" --> D["QTimer / Main Thread QGIS"]
@@ -189,63 +192,49 @@ Aggiungi il server alla configurazione del tuo client MCP sostituendo `<PATH_TO_
 ## Tool MCP disponibili (31)
 
 ### Connessione e Progetto
-| Tool | Descrizione |
-| --- | --- |
-| `qgis_ping` | Verifica la connessione al plugin e restituisce stato, versione di QGIS e progetto attivo |
-| `qgis_project_info` | Restituisce metadati del progetto attivo (titolo, file, CRS, numero e dettagli dei layer) |
-| `qgis_new_project` | Crea un nuovo progetto vuoto |
-| `qgis_open_project` | Apre un progetto `.qgz` / `.qgs` esistente |
-| `qgis_save_project` | Salva il progetto corrente (o con nuovo percorso `file_path`) |
-| `qgis_set_project_crs` | Imposta il CRS del progetto (es. `EPSG:4326`, `EPSG:32632`) |
+- `qgis_ping` — Verifica la connessione al plugin e restituisce stato, versione di QGIS e progetto attivo
+- `qgis_project_info` — Restituisce metadati del progetto attivo (titolo, file, CRS, numero e dettagli dei layer)
+- `qgis_new_project` — Crea un nuovo progetto vuoto
+- `qgis_open_project` — Apre un progetto `.qgz` / `.qgs` esistente
+- `qgis_save_project` — Salva il progetto corrente (o con nuovo percorso `file_path`)
+- `qgis_set_project_crs` — Imposta il CRS del progetto (es. `EPSG:4326`, `EPSG:32632`)
 
 ### Gestione Layer
-| Tool | Descrizione |
-| --- | --- |
-| `qgis_list_layers` | Elenca i layer del progetto (opzionalmente filtrati per `vector` o `raster`) |
-| `qgis_add_vector_layer` | Carica un layer vettoriale (Shapefile, GeoPackage, GeoJSON, ecc.) |
-| `qgis_add_raster_layer` | Carica un layer raster (GeoTIFF, COG, ecc.) |
-| `qgis_add_xyz_layer` | Aggiunge una mappa di sfondo XYZ tile (es. OpenStreetMap) |
-| `qgis_remove_layer` | Rimuove un layer per ID o nome |
-| `qgis_set_layer_visibility` | Mostra o nasconde un layer nella legenda e sulla mappa |
-| `qgis_set_layer_opacity` | Imposta l'opacità di un layer (`0.0` - `1.0`) |
+- `qgis_list_layers` — Elenca i layer del progetto (opzionalmente filtrati per `vector` o `raster`)
+- `qgis_add_vector_layer` — Carica un layer vettoriale (Shapefile, GeoPackage, GeoJSON, ecc.)
+- `qgis_add_raster_layer` — Carica un layer raster (GeoTIFF, COG, ecc.)
+- `qgis_add_xyz_layer` — Aggiunge una mappa di sfondo XYZ tile (es. OpenStreetMap)
+- `qgis_remove_layer` — Rimuove un layer per ID o nome
+- `qgis_set_layer_visibility` — Mostra o nasconde un layer nella legenda e sulla mappa
+- `qgis_set_layer_opacity` — Imposta l'opacità di un layer (`0.0` - `1.0`)
 
 ### Dati, Attributi e Selezione
-| Tool | Descrizione |
-| --- | --- |
-| `qgis_get_layer_schema` | Restituisce campi, tipi, CRS, estensione e metadati di un layer |
-| `qgis_get_features` | Legge attributi (e opzionalmente geometria WKT) con filtro espressione e paginazione |
-| `qgis_select_by_expression` | Seleziona feature tramite espressione QGIS (`set`, `add`, `remove`, `intersect`) |
-| `qgis_clear_selection` | Pulisce la selezione su un layer o su tutti i layer vettoriali |
+- `qgis_get_layer_schema` — Restituisce campi, tipi, CRS, estensione e metadati di un layer
+- `qgis_get_features` — Legge attributi (e opzionalmente geometria WKT) con filtro espressione e paginazione
+- `qgis_select_by_expression` — Seleziona feature tramite espressione QGIS (`set`, `add`, `remove`, `intersect`)
+- `qgis_clear_selection` — Pulisce la selezione su un layer o su tutti i layer vettoriali
 
 ### Mappa, Navigazione ed Esportazione
-| Tool | Descrizione |
-| --- | --- |
-| `qgis_get_canvas_extent` | Restituisce estensione corrente della mappa, CRS e scala |
-| `qgis_set_canvas_extent` | Imposta l'estensione del canvas (con riproiezione automatica se `crs_authid` è diverso) |
-| `qgis_zoom_to_layer` | Adatta la vista mappa all'estensione di un layer |
-| `qgis_zoom_to_selected` | Centra la mappa sulle feature selezionate |
-| `qgis_refresh_canvas` | Forza il refresh dei layer sul canvas |
-| `qgis_render_map_image` | Salva la vista mappa corrente su file immagine (PNG/JPG) |
+- `qgis_get_canvas_extent` — Restituisce estensione corrente della mappa, CRS e scala
+- `qgis_set_canvas_extent` — Imposta l'estensione del canvas (con riproiezione automatica se `crs_authid` è diverso)
+- `qgis_zoom_to_layer` — Adatta la vista mappa all'estensione di un layer
+- `qgis_zoom_to_selected` — Centra la mappa sulle feature selezionate
+- `qgis_refresh_canvas` — Forza il refresh dei layer sul canvas
+- `qgis_render_map_image` — Salva la vista mappa corrente su file immagine (PNG/JPG)
 
 ### Processing
-| Tool | Descrizione |
-| --- | --- |
-| `qgis_list_processing_algorithms` | Cerca algoritmi Processing disponibili per parola chiave o provider |
-| `qgis_get_processing_algorithm_help` | Mostra parametri, default e output di un algoritmo Processing |
-| `qgis_run_processing` | Esegue un algoritmo Processing (es. `native:buffer`) e carica opzionalmente gli output |
+- `qgis_list_processing_algorithms` — Cerca algoritmi Processing disponibili per parola chiave o provider
+- `qgis_get_processing_algorithm_help` — Mostra parametri, default e output di un algoritmo Processing
+- `qgis_run_processing` — Esegue un algoritmo Processing (es. `native:buffer`) e carica opzionalmente gli output
 
 ### Stile, Etichette e Layout
-| Tool | Descrizione |
-| --- | --- |
-| `qgis_set_layer_simple_style` | Imposta colore riempimento, bordo, spessore o dimensione su un layer a simbolo singolo |
-| `qgis_set_layer_labels` | Attiva o disattiva etichette semplici su un campo specifico |
-| `qgis_list_layouts` | Elenca i layout di stampa del progetto |
-| `qgis_export_layout_pdf` | Esporta un layout di stampa in PDF |
+- `qgis_set_layer_simple_style` — Imposta colore riempimento, bordo, spessore o dimensione su un layer a simbolo singolo
+- `qgis_set_layer_labels` — Attiva o disattiva etichette semplici su un campo specifico
+- `qgis_list_layouts` — Elenca i layout di stampa del progetto
+- `qgis_export_layout_pdf` — Esporta un layout di stampa in PDF
 
 ### PyQGIS libero
-| Tool | Descrizione |
-| --- | --- |
-| `qgis_run_pyqgis` | Esegue codice PyQGIS arbitrario sul main thread di QGIS catturando `stdout`, `stderr` e `result` |
+- `qgis_run_pyqgis` — Esegue codice PyQGIS arbitrario sul main thread di QGIS catturando `stdout`, `stderr` e `result`
 
 <details>
 <summary>Esempio di utilizzo con <code>qgis_run_pyqgis</code></summary>
