@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Portable MCP server and QGIS plugin bridge for interacting with active QGIS projects and PyQGIS."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "CC-BY-4.0" }
 authors = [
     { name = "Antonio Di Sipio" },
 ]

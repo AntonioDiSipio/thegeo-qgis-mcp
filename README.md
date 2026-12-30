@@ -2,7 +2,7 @@
 
 # TheGeo QGIS MCP
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![QGIS 3.40+ / 4](https://img.shields.io/badge/QGIS-3.40%2B%20%7C%204-589632?logo=qgis&logoColor=white)](qgis_plugin_bridge/metadata.txt)
 [![MCP](https://img.shields.io/badge/Protocol-MCP-black)](https://modelcontextprotocol.io)
@@ -261,4 +261,7 @@ result = {"count": len(layers), "layers": layers}
 
 ## Licenza
 
-Distribuito con licenza [MIT](LICENSE).
+Distribuito con licenza **Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))** — vedi il file [LICENSE](LICENSE).
+
+**Obbligo di citazione:** in caso di utilizzo, redistribuzione o modifica del progetto, è obbligatorio citare l'autore (**Antonio Di Sipio**) e inserire un link al repository originale (`https://github.com/AntonioDiSipio/thegeo-qgis-mcp`), indicando eventuali modifiche apportate.
+
