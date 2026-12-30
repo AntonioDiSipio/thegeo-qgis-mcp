@@ -41,25 +41,42 @@ flowchart LR
 - **QGIS 3.40+** o **QGIS 4**
 
 <details>
-<summary>Se <code>uv</code> non è installato (Windows / Linux / macOS)</summary>
+<summary>Verifica e installazione di <code>uv</code> (Windows / Linux / macOS)</summary>
 
-**Windows** (da **PowerShell** oppure tramite `winget` anche da `cmd.exe`):
+#### 1. Verifica se `uv` è già installato
 
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
+- **Windows (`cmd.exe`)**:
+  ```cmd
+  uv --version
+  where uv
+  ```
+  Se non viene trovato nel `PATH`, controlla se `uv.exe` è già presente nelle cartelle standard:
+  ```cmd
+  dir "%USERPROFILE%\.local\bin\uv.exe" "%USERPROFILE%\.cargo\bin\uv.exe" 2>nul
+  ```
+  Se esiste già in una di queste cartelle, aggiungi quella cartella al `PATH` di Windows e riapri il terminale.
 
-Oppure:
+- **Linux / macOS**:
+  ```bash
+  uv --version
+  which uv
+  ```
 
-```cmd
-winget install --id=astral-sh.uv -e
-```
+#### 2. Se non è installato, installa `uv`
 
-**Linux / macOS**:
+- **Windows** (da **PowerShell** oppure tramite `winget` anche da `cmd.exe`):
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+  Oppure:
+  ```cmd
+  winget install --id=astral-sh.uv -e
+  ```
 
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
+- **Linux / macOS**:
+  ```bash
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  ```
 
 > Dopo l'installazione, **chiudi e riapri** il terminale per ricaricare il `PATH` e verifica con `uv --version`.
 
@@ -75,7 +92,8 @@ cd thegeo-qgis-mcp
 uv sync
 ```
 
-> Il percorso completo della cartella appena creata (es. `C:\dev-lab\thegeo-qgis-mcp`) è quello da sostituire a `<PATH_TO_REPO>` nei passaggi successivi.
+> - `uv sync` crea e gestisce automaticamente il virtual environment `.venv` nella cartella del progetto: **non serve** eseguire `python -m venv` manualmente.
+> - Il percorso completo della cartella appena creata (es. `C:\dev-lab\thegeo-qgis-mcp`) è quello da sostituire a `<PATH_TO_REPO>` nei passaggi successivi.
 
 ### 2. Collega il plugin in QGIS
 
